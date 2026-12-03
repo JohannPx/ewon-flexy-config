@@ -31,6 +31,13 @@ static class Program
     {
         try
         {
+            // Barrière Entra ID : la connexion au tenant Clauger conditionne tout, y compris
+            // la première installation. Un échec (hors réseau, annulation) empêche le démarrage.
+            if (!await EntraAuth.EnsureSignedInAsync())
+            {
+                NativeDialog.Error(WrapperText.Get("AuthFailedTitle"), WrapperText.Get("AuthFailedDetail"));
+                return 1;
+            }
             if (InstallIfNeeded()) return 0;
             if (!args.Contains(SkipUpdateArg)) await UpdateSilently();
             LaunchScript();
